@@ -1,0 +1,12 @@
+.env
+inputs/
+.DS_Store
+
+.zed
+.vscode
+
+*.exe
+
+*.gir
+*.ll
+*.uir
