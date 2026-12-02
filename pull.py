@@ -38,6 +38,6 @@ if response.status != 200:
 input = response.read().decode("utf-8")
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
-output = Path(f"{OUTPUT_DIR}/day_{day}.txt")
+output = Path(f"{OUTPUT_DIR}/day{day}.txt")
 with open(output, "+w") as f:
     _ = f.write(input)
