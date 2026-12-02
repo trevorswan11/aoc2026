@@ -21,12 +21,10 @@ pub const main = fn(): std.Result(void, std.fmt.Error) {
         std.Option(Slot),
         lut,
         fn(a: std.Option(Slot), b: std.Option(Slot)): bool {
-            return match (a) {
-                .some => |l| match (b) {
-                    .some => |r| l.count > r.count,
-                    .none => true,
-                },
-                .none => false,
+            return match (.{ a, b }) {
+                .{ .some(|l|), .some(|r|) } => l.count > r.count,
+                .{ .some, .none } => true,
+                _ => false,
             };
         },
     );
