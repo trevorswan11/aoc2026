@@ -3,22 +3,7 @@ import std;
 const input = @embed("inputs/day1.txt");
 const max_lut_size = 1000;
 
-const Slot = struct { num: u32, count: u32 = 0 };
-
-impl std.fmt.Format for Slot {
-    const format = fn(
-        &self,
-        spec: std.fmt.Spec,
-        w: &mut dyn std.io.Writer,
-    ): std.Result(void, std.fmt.Error) {
-        w.write_all("{ num(")?;
-        std.fmt.format_value(w, self.num, spec)?;
-        w.write_all("), count(")?;
-        std.fmt.format_value(w, self.count, spec)?;
-        w.write_all(") }")?;
-        return .done;
-    };
-}
+const Slot = struct { pub num: u32, pub count: u32 = 1 };
 
 pub const main = fn(): std.Result(void, std.fmt.Error) {
     let mut it = std.mem.tokenize(u8, .any, input, " \r\n");
@@ -26,30 +11,25 @@ pub const main = fn(): std.Result(void, std.fmt.Error) {
     while (it.next()) |line| {
         let parsed = std.fmt.parse_int(u32, line)?;
         match (lut[parsed]) {
-            .some => |&mut slot| slot.count += 1,
+            .some(|&mut slot|) => slot.count += 1,
             .none |&mut slot| => slot = .of(.{ .num = parsed }),
         }
     }
 
     // Part 1: 3 most common
-    for (0..lut.len) |i| {
-        for (i..lut.len) |j| {
-            let ai = lut[i];
-            let aj = lut[j];
-            if (aj == .none) {
-                continue;
-            } else if (ai == .none) {
-                // aj must have a value here
-                lut[i] = aj;
-                lut[j] = ai;
-                continue;
-            } else if (aj.some.count > ai.some.count) {
-                // both ai and aj have a value
-                lut[i] = aj;
-                lut[j] = ai;
-            }
-        }
-    }
+    std.sort.pdq(
+        std.Option(Slot),
+        lut,
+        fn(a: std.Option(Slot), b: std.Option(Slot)): bool {
+            return match (a) {
+                .some => |l| match (b) {
+                    .some => |r| l.count > r.count,
+                    .none => true,
+                },
+                .none => false,
+            };
+        },
+    );
     std.io.println("Part 1: {}", lut[0]!.num * lut[1]!.num * lut[2]!.num)?;
 
     // Part 2: Three least common are right before none
