@@ -5,6 +5,7 @@ const waypoints = "roygbv";
 
 pub const main = fn(): std.Result(void, std.fmt.Error) {
     std.io.println("Part 1: {}", part_one(input))?;
+    std.io.println("Part 2: {}", part_two(input))?;
     return .done;
 };
 
@@ -12,7 +13,7 @@ pub const main = fn(): std.Result(void, std.fmt.Error) {
 /// Index as dist_map[current position][instruction]
 const dist_map = blk: {
     const map_size = std.math.max_int(u8);
-    let mut map: [map_size][map_size]u8 = undefined;
+    let mut map: [map_size][map_size]u8 = @splat(@splat([map_size]u8, 0));
     for (waypoints, 0..) |wi, i| {
         for (waypoints, 0..) |wj, j| {
             map[wj][wi] = compute: {
@@ -40,4 +41,43 @@ test part_one {
     @expect(part_one("roygbv") == 11);
     @expect(part_one("vbgyor") == 30);
     @expect(part_one("vvvvvv") == 35);
+}
+
+const position_of = fn(inst: u8): std.Option(usize) {
+    return blk: for (waypoints, 0..) |w, i| {
+        if (w == inst) break :blk .of(i);
+    } else .empty;
+};
+
+const part_two = fn(instructions: []u8): u32 {
+    let mut backing: [1024]mut u8 = undefined; // something bigger than input
+    let mut sorted_input = backing[0..instructions.len];
+    @memcpy(sorted_input, instructions);
+
+    std.sort.pdq(
+        u8,
+        sorted_input,
+        fn(a: u8, b: u8): bool {
+            // If there is an r we always want to push it to the head
+            if (a == 'r' and b != 'r') return true;
+            if (b == 'r') return false;
+
+            // be tolerant to input characters not in waypoints
+            return match (.{ position_of(a), position_of(b) }) {
+                .{ .some(|ai|), .some(|bi|) } => ai > bi,
+                .{ .some(|ai|), .none } => true,
+                .{ .none, .some(|bi|) } => false,
+                _ => false,
+            };
+        },
+    );
+    return part_one(sorted_input);
+};
+
+test part_two {
+    @expect(part_two("rybryb") == 32);
+    @expect(part_two("vrvbvg") == 33);
+    @expect(part_two("groovyyoyo") == 55);
+    @expect(part_two("roygbvroygbvroygbv") == 103);
+    @expect(part_two("roygbvroygbv what roygbv") == 103);
 }
