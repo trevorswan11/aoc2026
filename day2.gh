@@ -12,7 +12,7 @@ pub const main = fn(): std.Result(void, std.fmt.Error) {
 /// Lookup table computed at compile time!
 /// Index as dist_map[current position][instruction]
 const dist_map = blk: {
-    const map_size = std.math.max_int(u8);
+    const map_size = std.math.max_int(u8) + 1;
     let mut map: [map_size][map_size]u8 = @splat(@splat([map_size]u8, 0));
     for (waypoints, 0..) |wi, i| {
         for (waypoints, 0..) |wj, j| {
