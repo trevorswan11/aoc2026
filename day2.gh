@@ -1,0 +1,43 @@
+import std;
+
+const input = @embed("inputs/day2.txt");
+const waypoints = "roygbv";
+
+pub const main = fn(): std.Result(void, std.fmt.Error) {
+    std.io.println("Part 1: {}", part_one(input))?;
+    return .done;
+};
+
+/// Lookup table computed at compile time!
+/// Index as dist_map[current position][instruction]
+const dist_map = blk: {
+    const map_size = std.math.max_int(u8);
+    let mut map: [map_size][map_size]u8 = undefined;
+    for (waypoints, 0..) |wi, i| {
+        for (waypoints, 0..) |wj, j| {
+            map[wj][wi] = compute: {
+                if (i == j) break :compute waypoints.len;
+                if (i > j) break :compute i - j;
+                break :compute waypoints.len - (j - i);
+            };
+        }
+    }
+    break :blk map;
+};
+
+const part_one = fn(instructions: []u8): u32 {
+    let mut acc = 0u32;
+    let mut position = waypoints[0];
+    for (instructions) |inst| {
+        acc += dist_map[position][inst];
+        position = inst;
+    }
+    return acc;
+};
+
+test part_one {
+    @expect(part_one("obbvb") == 16);
+    @expect(part_one("roygbv") == 11);
+    @expect(part_one("vbgyor") == 30);
+    @expect(part_one("vvvvvv") == 35);
+}
