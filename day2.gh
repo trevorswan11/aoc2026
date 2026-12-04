@@ -57,7 +57,7 @@ const part_two = fn(instructions: []u8): u32 {
     std.sort.pdq(
         u8,
         sorted_input,
-        fn(a: u8, b: u8): bool {
+        fn(a: &u8, b: &u8): bool {
             // If there is an r we always want to push it to the head
             if (a == 'r' and b != 'r') return true;
             if (b == 'r') return false;

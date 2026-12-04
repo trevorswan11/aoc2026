@@ -20,7 +20,7 @@ pub const main = fn(): std.Result(void, std.fmt.Error) {
     std.sort.pdq(
         std.Option(Slot),
         lut,
-        fn(a: std.Option(Slot), b: std.Option(Slot)): bool {
+        fn(a: &std.Option(Slot), b: &std.Option(Slot)): bool {
             return match (.{ a, b }) {
                 .{ .some(|l|), .some(|r|) } => l.count > r.count,
                 .{ .some, .none } => true,
