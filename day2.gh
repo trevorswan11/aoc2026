@@ -16,11 +16,8 @@ const dist_map = blk: {
     let mut map: [map_size][map_size]u8 = @splat(@splat([map_size]u8, 0));
     for (waypoints, 0..) |wi, i| {
         for (waypoints, 0..) |wj, j| {
-            map[wj][wi] = compute: {
-                if (i == j) break :compute waypoints.len;
-                if (i > j) break :compute i - j;
-                break :compute waypoints.len - (j - i);
-            };
+            map[wj][wi] =
+                if (i == j) waypoints.len else if (i > j) i - j else waypoints.len - (j - i);
         }
     }
     break :blk map;
@@ -43,17 +40,12 @@ test part_one {
     @expect(part_one("vvvvvv") == 35);
 }
 
-const position_of = fn(inst: u8): std.Option(usize) {
-    return blk: for (waypoints, 0..) |w, i| {
-        if (w == inst) break :blk .of(i);
-    } else .empty;
-};
-
 const part_two = fn(instructions: []u8): u32 {
     let mut backing: [1024]mut u8 = undefined; // something bigger than input
     let mut sorted_input = backing[0..instructions.len];
     @memcpy(sorted_input, instructions);
 
+    // be tolerant to input characters not in waypoints
     std.sort.pdq(
         u8,
         sorted_input,
@@ -61,14 +53,8 @@ const part_two = fn(instructions: []u8): u32 {
             // If there is an r we always want to push it to the head
             if (a == 'r' and b != 'r') return true;
             if (b == 'r') return false;
-
-            // be tolerant to input characters not in waypoints
-            return match (.{ position_of(a), position_of(b) }) {
-                .{ .some(|ai|), .some(|bi|) } => ai > bi,
-                .{ .some(|ai|), .none } => true,
-                .{ .none, .some(|bi|) } => false,
-                _ => false,
-            };
+            return std.mem.find(u8, .scalar, waypoints, a) >
+                std.mem.find(u8, .scalar, waypoints, b);
         },
     );
     return part_one(sorted_input);
