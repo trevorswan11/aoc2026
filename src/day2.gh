@@ -1,12 +1,12 @@
 import std;
 
-const input = @embed("inputs/day2.txt");
+const input = @embed("../inputs/day2.txt");
 const waypoints = "roygbv";
 
 pub const main = fn(): std.Result(void, std.fmt.Error) {
-    std.io.println("Part 1: {}", part_one(input))?;
-    std.io.println("Part 2: {}", part_two(input))?;
-    return .done;
+    std.io.println("Part 1: {}", part_one(input[..]))?;
+    std.io.println("Part 2: {}", part_two(input[..]))?;
+    return .ok;
 };
 
 /// Lookup table computed at compile time!
@@ -41,7 +41,7 @@ test part_one {
 }
 
 const part_two = fn(instructions: []u8): u32 {
-    let mut backing: [1024]mut u8 = undefined; // something bigger than input
+    let backing: [1024]mut u8 = undefined; // something bigger than input
     let mut sorted_input = backing[0..instructions.len];
     @memcpy(sorted_input, instructions);
 
@@ -53,8 +53,8 @@ const part_two = fn(instructions: []u8): u32 {
             // If there is an r we always want to push it to the head
             if (a == 'r' and b != 'r') return true;
             if (b == 'r') return false;
-            return std.mem.find(u8, .scalar, waypoints, a) >
-                std.mem.find(u8, .scalar, waypoints, b);
+            return std.mem.find(u8, .scalar, waypoints[..], a) >
+                std.mem.find(u8, .scalar, waypoints[..], b);
         },
     );
     return part_one(sorted_input);

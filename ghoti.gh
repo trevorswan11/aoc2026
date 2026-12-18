@@ -1,0 +1,21 @@
+import build;
+
+pub const package: build.Package = .{
+    .name = "aoc",
+    .version = "0.1.0",
+    .ghoti = ">=0.4.0",
+    .artifacts = &.{
+        .{ .name = "day1", .kind = .exe, .root = "src/day1.gh" },
+        .{ .name = "day2", .kind = .exe, .root = "src/day2.gh" },
+        .{ .name = "day3", .kind = .exe, .root = "src/day3.gh" },
+        .{ .name = "day4", .kind = .exe, .root = "src/day4.gh" },
+        .{ .name = "day5", .kind = .exe, .root = "src/day5.gh" },
+        .{ .name = "day6", .kind = .exe, .root = "src/day6.gh" },
+        .{ .name = "day7", .kind = .exe, .root = "src/day7.gh" },
+        .{ .name = "day8", .kind = .exe, .root = "src/day8.gh" },
+        .{ .name = "day9", .kind = .exe, .root = "src/day9.gh" },
+        .{ .name = "day10", .kind = .exe, .root = "src/day10.gh" },
+        .{ .name = "day11", .kind = .exe, .root = "src/day11.gh" },
+        .{ .name = "day12", .kind = .exe, .root = "src/day12.gh" },
+    },
+};

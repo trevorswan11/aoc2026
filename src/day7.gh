@@ -1,0 +1,7 @@
+import std;
+
+const input = @embed("../inputs/day7.txt");
+
+pub const main = fn(): std.Result(void, std.AnyError) {
+    return std.io.println("Hello, World!")?;
+};

@@ -10,3 +10,6 @@ inputs/
 *.gir
 *.ll
 *.uir
+
+ghoti-out
+.ghoti-cache
